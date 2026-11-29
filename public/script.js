@@ -4,6 +4,8 @@ const form = document.querySelector("#feedback-form");
 const nameInput = document.querySelector("#name");
 const emailInput = document.querySelector("#email");
 const messageInput = document.querySelector("#message");
+const submitBtn = document.querySelector("#submit-btn");
+const cancelBtn = document.querySelector("#cancel-btn");
 
 let editingId = null;
 
@@ -36,6 +38,7 @@ const handlePost = async (e) => {
     const formData = Object.fromEntries(new FormData(form));
 
     try {
+        submitBtn.disabled = true;
         const res = await fetch("/api/feedback", {
             method: "POST",
             headers: {
@@ -53,33 +56,41 @@ const handlePost = async (e) => {
         renderFeedback(data.feedback);
 
         form.reset();
-        statusSection.textContent = "Feedback submitted successfully!";
+        statusSection.textContent = data.message;
 
     } catch (err) {
         statusSection.textContent = err.message;
+    } finally {
+        submitBtn.disabled = false;
     }
 };
 
 
-const handleDelete = async (id) => {
+const handleDelete = async (id, deleteBtn) => {
+
+    if (!confirm("Are you sure you want to delete this feedback?")) {
+        return;
+    }
 
     try {
-
+        deleteBtn.disabled = true;
         const res = await fetch(`/api/feedback/${id}`, {
             method: "DELETE"
         });
 
         if(!res.ok) {
-            throw new Error("Unable to delete feedback");
+            const data = await res.json();
+            throw new Error(data.message);
         }
 
         const data = await res.json();
 
         renderFeedback(data.feedback);
+        statusSection.textContent = data.message;
         
     } catch (err) {
         statusSection.textContent = err.message;
-    }
+    } 
 };
 
 const handlePut = async (e, id) => {
@@ -88,6 +99,7 @@ const handlePut = async (e, id) => {
     const formData = Object.fromEntries(new FormData(form));
 
     try {
+        submitBtn.disabled = true;
         const res = await fetch(`/api/feedback/${id}`, {
             method: "PUT",
             headers: {
@@ -97,17 +109,21 @@ const handlePut = async (e, id) => {
         })
 
         if(!res.ok){
-            throw new Error("Unable to update feedback");
+            const data = await res.json()
+            throw new Error(data.message);
         }
 
         const data = await res.json();
         renderFeedback(data.feedback);
 
-        editingId = null;
-        form.reset();
+        resetEdit();
+
+        statusSection.textContent = data.message;
 
     } catch(err) {
         statusSection.textContent = err.message;
+    } finally {
+        submitBtn.disabled = false;
     }
 }
 
@@ -146,10 +162,11 @@ const renderFeedback = (arr) => {
             editBtn.textContent = "Edit";
 
             deleteBtn.addEventListener("click", async () => {
-               await handleDelete(id);
+               await handleDelete(id, deleteBtn);
             });
 
             editBtn.addEventListener("click", () => {
+                resetEdit();
                 nameInput.value = name;
                 emailInput.value = email; 
                 messageInput.value = message;
@@ -158,6 +175,8 @@ const renderFeedback = (arr) => {
                 radio.checked = true;
 
                 editingId = id;
+                submitBtn.textContent = "Update Feedback";
+                cancelBtn.hidden = false;
             })
 
             feedbackCard.append(
@@ -173,6 +192,17 @@ const renderFeedback = (arr) => {
         });
 
 }
+
+function resetEdit() {
+    form.reset();
+    editingId = null;
+    submitBtn.textContent = "Submit";
+    cancelBtn.hidden = true;
+}
+
+cancelBtn.addEventListener("click", () => {
+   resetEdit();
+});
 
 form.addEventListener("submit", (e) => {
     if(editingId === null){

@@ -5,37 +5,59 @@ import fs from "node:fs/promises"
 import sanitizeHtml from "sanitize-html";
 import validator from "validator";
 import crypto from 'node:crypto';
+import dotenv from "dotenv";
+import {Pool} from "pg";
 
-const PORT = 3000;
+dotenv.config();
+
+console.log("DATABASE_URL loaded:", Boolean(process.env.DATABASE_URL));
+console.log("Database host:", process.env.DATABASE_URL
+    ? new URL(process.env.DATABASE_URL).hostname
+    : "Missing");
+
+const PORT = process.env.PORT || 3000;
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL
+});
+
 const __dirname = import.meta.dirname;
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 
 const pathFile = path.join(__dirname, "feedback.json");
 
 app.get("/api/feedback", async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT
+                id,
+                name,
+                email,
+                rating,
+                message,
+                created_at AS "createdAt"
+            FROM feedback
+            ORDER BY created_at DESC
+        `);
 
-try{
-    const feedback = await fs.readFile(pathFile, "utf8");
-    const parsedFeedback = JSON.parse(feedback);
+        res.status(200).json({
+            success: true,
+            message: "Feedback retrieved successfully",
+            feedback: result.rows
+        });
 
-    res.status(200).json({
-        success: true,
-        message: "Feedback is retrieved!",
-        feedback: parsedFeedback
-    })
+    } catch (error) {
+        console.error("Error retrieving feedback:", error);
 
-} catch(err) {
-    console.error("Feedback error:", err);
-    res.status(500).json({
-        success: false,
-        message:"Failed to retrieve feedback"
-    })
-}
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve feedback"
+        });
+    }
 });
 
 app.post("/api/feedback", async (req, res) => {
@@ -82,6 +104,13 @@ if(
     name = sanitizeHtml(name, { allowedTags: [], allowedAttributes: {} });
     email = sanitizeHtml(email, {allowedTags:[], allowedAttributes: {}});
     message = sanitizeHtml(message, { allowedTags: [], allowedAttributes: {} });
+
+    if(!name.trim() || !email.trim() || !message.trim()) {
+        return res.status(400).json({
+            success: false,
+            message: "The fields are empty"
+        })
+    }
     
     rating = Number(rating);
 
@@ -170,6 +199,13 @@ app.put("/api/feedback/:id", async(req, res) => {
     name = sanitizeHtml(name, { allowedTags: [], allowedAttributes: {} });
     email = sanitizeHtml(email, {allowedTags:[], allowedAttributes: {}});
     message = sanitizeHtml(message, { allowedTags: [], allowedAttributes: {} });
+
+    if(!name.trim() || !email.trim() || !message.trim()) {
+        return res.status(400).json({
+            success: false,
+            message: "The fields are empty"
+        })
+    }
     
     rating = Number(rating);
 
@@ -219,7 +255,7 @@ app.put("/api/feedback/:id", async(req, res) => {
 });
 
 app.delete("/api/feedback/:id", async (req, res) => {
-    let id = req.params.id;
+    const id = req.params.id;
 
     try {
         const messages = await fs.readFile(pathFile, "utf8");
@@ -255,4 +291,20 @@ app.delete("/api/feedback/:id", async (req, res) => {
     }
 });
 
-app.listen(PORT, ()=> console.log(`Listening on port ${PORT}`))
+async function startServer() {
+    try {
+        await pool.query("SELECT 1");
+
+        console.log("PostgreSQL connected successfully!");
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Database connection failed:", error);
+        process.exit(1);
+    }
+}
+
+startServer();
