@@ -60,11 +60,12 @@ app.get("/api/feedback", async (req, res) => {
     }
 });
 
+
 app.post("/api/feedback", async (req, res) => {
 
-    let {name, email, rating, message} = req.body;
+    let { name, email, rating, message } = req.body;
 
-if(
+    if (
         typeof name !== "string" ||
         typeof email !== "string" ||
         typeof message !== "string"
@@ -72,20 +73,19 @@ if(
         return res.status(400).json({
             success: false,
             message: "Invalid format"
-        })
+        });
     }
 
     name = name.trim();
     email = email.trim();
     message = message.trim();
 
-    if(!name || !email || !rating || !message) {
+    if (!name || !email || !message) {
         return res.status(400).json({
             success: false,
             message: "Fill out all the fields"
-        })
+        });
     }
-   
 
     if (!/^[\p{L}\p{M}]+([ '-][\p{L}\p{M}]+)*$/u.test(name)) {
         return res.status(400).json({
@@ -94,72 +94,89 @@ if(
         });
     }
 
-    if(!validator.isEmail(email)) {
+    if (!validator.isEmail(email)) {
         return res.status(400).json({
             success: false,
             message: "Invalid email format"
-        })
-    };
+        });
+    }
 
-    name = sanitizeHtml(name, { allowedTags: [], allowedAttributes: {} });
-    email = sanitizeHtml(email, {allowedTags:[], allowedAttributes: {}});
-    message = sanitizeHtml(message, { allowedTags: [], allowedAttributes: {} });
+    name = sanitizeHtml(name, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
 
-    if(!name.trim() || !email.trim() || !message.trim()) {
+    email = sanitizeHtml(email, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
+
+    message = sanitizeHtml(message, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
+
+    if (!name.trim() || !email.trim() || !message.trim()) {
         return res.status(400).json({
             success: false,
             message: "The fields are empty"
-        })
+        });
     }
-    
+
     rating = Number(rating);
 
-    if(!Number.isInteger(rating) || rating < 1 || rating > 5){
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
         return res.status(400).json({
             success: false,
             message: "Invalid rating format"
-        })
+        });
     }
 
-
     try {
-            const messages = await fs.readFile(pathFile, "utf8");
-            const parsedMessages = JSON.parse(messages);
+        const id = crypto.randomUUID();
 
-            const newMessage = {
-                id: crypto.randomUUID(),
-                name: name,
-                email: email,
-                rating: rating,
-                message: message,
-                createdAt: new Date().toISOString()
-            };
+        await pool.query(
+            `INSERT INTO feedback (id, name, email, rating, message)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [id, name, email, rating, message]
+        );
 
-            parsedMessages.push(newMessage);
+        const result = await pool.query(`
+            SELECT
+                id,
+                name,
+                email,
+                rating,
+                message,
+                created_at AS "createdAt"
+            FROM feedback
+            ORDER BY created_at DESC
+        `);
 
-            const updatedMessages = JSON.stringify(parsedMessages, null, 2);
+        res.status(201).json({
+            success: true,
+            message: "Feedback submitted successfully!",
+            feedback: result.rows
+        });
 
-            await fs.writeFile(pathFile, updatedMessages);
+    } catch (err) {
+        console.error("Error saving feedback:", err);
 
-            res.status(201).json({
-                success: true,
-                message: "Feedback submitted successfully!",
-                feedback: parsedMessages
-            })
-        } catch(err) {
-            res.status(500).json({
-                success: false,
-                message: "Unable to save your message."
-            })
-        }
+        res.status(500).json({
+            success: false,
+            message: "Unable to save your message."
+        });
+    }
 });
 
-app.put("/api/feedback/:id", async(req, res) => {
-    let updateId = req.params.id;
 
-    let {name, email, rating, message} = req.body;
 
-    if(
+app.put("/api/feedback/:id", async (req, res) => {
+    const updateId = req.params.id;
+
+    let { name, email, rating, message } = req.body;
+
+    if (
         typeof name !== "string" ||
         typeof email !== "string" ||
         typeof message !== "string"
@@ -167,20 +184,19 @@ app.put("/api/feedback/:id", async(req, res) => {
         return res.status(400).json({
             success: false,
             message: "Invalid format"
-        })
+        });
     }
 
     name = name.trim();
     email = email.trim();
     message = message.trim();
 
-    if(!name || !email || !rating || !message) {
+    if (!name || !email || !message) {
         return res.status(400).json({
             success: false,
             message: "Fill out all the fields"
-        })
+        });
     }
-   
 
     if (!/^[\p{L}\p{M}]+([ '-][\p{L}\p{M}]+)*$/u.test(name)) {
         return res.status(400).json({
@@ -189,107 +205,139 @@ app.put("/api/feedback/:id", async(req, res) => {
         });
     }
 
-    if(!validator.isEmail(email)) {
+    if (!validator.isEmail(email)) {
         return res.status(400).json({
             success: false,
             message: "Invalid email format"
-        })
-    };
+        });
+    }
 
-    name = sanitizeHtml(name, { allowedTags: [], allowedAttributes: {} });
-    email = sanitizeHtml(email, {allowedTags:[], allowedAttributes: {}});
-    message = sanitizeHtml(message, { allowedTags: [], allowedAttributes: {} });
+    name = sanitizeHtml(name, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
 
-    if(!name.trim() || !email.trim() || !message.trim()) {
+    email = sanitizeHtml(email, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
+
+    message = sanitizeHtml(message, {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
+
+    if (!name.trim() || !email.trim() || !message.trim()) {
         return res.status(400).json({
             success: false,
             message: "The fields are empty"
-        })
+        });
     }
-    
+
     rating = Number(rating);
 
-    if(!Number.isInteger(rating) || rating < 1 || rating > 5){
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
         return res.status(400).json({
             success: false,
             message: "Invalid rating format"
-        })
+        });
     }
 
-   
     try {
-        const messages = await fs.readFile(pathFile, "utf8");
-        const parsedMessages = JSON.parse(messages);
+        const result = await pool.query(
+            `UPDATE feedback
+             SET name = $1,
+                 email = $2,
+                 rating = $3,
+                 message = $4
+             WHERE id = $5
+             RETURNING id`,
+            [name, email, rating, message, updateId]
+        );
 
-        let existingMessage = parsedMessages.find(message => message.id === updateId);
-        if(!existingMessage) {
+        if (result.rowCount === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Message doesn't exist"
-            })
+            });
         }
 
-        existingMessage.name = name;
-        existingMessage.email = email;
-        existingMessage.rating = rating;
-        existingMessage.message = message;
-
-        await fs.writeFile(pathFile, JSON.stringify(parsedMessages, null, 2))
+        const feedbackResult = await pool.query(`
+            SELECT
+                id,
+                name,
+                email,
+                rating,
+                message,
+                created_at AS "createdAt"
+            FROM feedback
+            ORDER BY created_at DESC
+        `);
 
         res.status(200).json({
             success: true,
             message: "Your feedback was successfully updated",
-            feedback: parsedMessages
+            feedback: feedbackResult.rows
         });
 
-    } catch(err) {
-
+    } catch (err) {
         console.error("Update feedback error:", err);
 
         res.status(500).json({
             success: false,
             message: "Unable to update feedback"
-        })
+        });
     }
-
 });
+
+
 
 app.delete("/api/feedback/:id", async (req, res) => {
     const id = req.params.id;
 
     try {
-        const messages = await fs.readFile(pathFile, "utf8");
+        const result = await pool.query(
+            `DELETE FROM feedback
+             WHERE id = $1
+             RETURNING id`,
+            [id]
+        );
 
-        const parsedMessages = JSON.parse(messages);
-
-        const messageExists  = parsedMessages.find(message => message.id === id);
-
-        if(!messageExists ) {
+        if (result.rowCount === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Message with that id doesn't exist"
-            })
+            });
         }
 
-        const updatedMessages = parsedMessages.filter(message => message.id !== id);
-
-        await fs.writeFile(pathFile, JSON.stringify(updatedMessages, null, 2));
+        const feedbackResult = await pool.query(`
+            SELECT
+                id,
+                name,
+                email,
+                rating,
+                message,
+                created_at AS "createdAt"
+            FROM feedback
+            ORDER BY created_at DESC
+        `);
 
         res.status(200).json({
             success: true,
             message: "Success",
-            feedback: updatedMessages
-        })
+            feedback: feedbackResult.rows
+        });
 
-    }catch(err) {
+    } catch (err) {
         console.error("Delete feedback error:", err);
 
         res.status(500).json({
             success: false,
             message: "Unable to delete feedback."
-        })
+        });
     }
 });
+
 
 async function startServer() {
     try {
