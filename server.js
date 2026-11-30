@@ -1,7 +1,5 @@
 import express from "express";
-import cors from "cors";
 import path from "node:path"
-import fs from "node:fs/promises"
 import sanitizeHtml from "sanitize-html";
 import validator from "validator";
 import crypto from 'node:crypto';
@@ -10,16 +8,10 @@ import {Pool} from "pg";
 
 dotenv.config();
 
-console.log("DATABASE_URL loaded:", Boolean(process.env.DATABASE_URL));
-console.log("Database host:", process.env.DATABASE_URL
-    ? new URL(process.env.DATABASE_URL).hostname
-    : "Missing");
-
 const PORT = process.env.PORT || 3000;
 
 const app = express();
-app.use(express.json());
-app.use(cors());
+app.use(express.json({ limit: "10kb" }));
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL
@@ -28,7 +20,6 @@ const pool = new Pool({
 const __dirname = import.meta.dirname;
 app.use(express.static(path.join(__dirname, "public")));
 
-const pathFile = path.join(__dirname, "feedback.json");
 
 app.get("/api/feedback", async (req, res) => {
     try {
