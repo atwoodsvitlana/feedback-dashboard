@@ -137,25 +137,36 @@ h2 {
     height: 1px;
 }
 
+/* Empty stars by default */
+
 .star-rating label {
-    color: #ded8d1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #c49a6c;
     cursor: pointer;
     padding: 0 4px;
     transition: color 0.2s ease, transform 0.2s ease;
 }
 
+/* Hover */
+
 .star-rating label:hover,
 .star-rating label:hover ~ label {
     color: #e9b65f;
+    -webkit-text-stroke: 1.5px #e9b65f;
 }
 
 .star-rating label:hover {
     transform: scale(1.15);
 }
 
+/* Selected stars */
+
 .star-rating input[type="radio"]:checked ~ label {
     color: #e9b65f;
+    -webkit-text-stroke: 1.5px #e9b65f;
 }
+
+/* Keyboard focus */
 
 .star-rating input[type="radio"]:focus-visible + label {
     outline: 2px solid var(--color-primary);
