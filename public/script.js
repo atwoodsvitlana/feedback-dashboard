@@ -15,7 +15,7 @@ const handleGet = async () => {
 
     try {
 
-        const res = await fetch("/api/feedback");
+        const res = await fetch("https://feedback-dashboard-1ws7.onrender.com/api/feedback");
 
         if(!res.ok) {
             throw new Error("Failed to fetch messages");
@@ -39,7 +39,7 @@ const handlePost = async (e) => {
 
     try {
         submitBtn.disabled = true;
-        const res = await fetch("/api/feedback", {
+        const res = await fetch("https://feedback-dashboard-1ws7.onrender.com/api/feedback", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -74,7 +74,7 @@ const handleDelete = async (id, deleteBtn) => {
 
     try {
         deleteBtn.disabled = true;
-        const res = await fetch(`/api/feedback/${id}`, {
+        const res = await fetch(`https://feedback-dashboard-1ws7.onrender.com/api/feedback/${id}`, {
             method: "DELETE"
         });
 
@@ -100,7 +100,7 @@ const handlePut = async (e, id) => {
 
     try {
         submitBtn.disabled = true;
-        const res = await fetch(`/api/feedback/${id}`, {
+        const res = await fetch(`https://feedback-dashboard-1ws7.onrender.com/api/feedback/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"

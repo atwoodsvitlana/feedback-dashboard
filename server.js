@@ -5,13 +5,21 @@ import validator from "validator";
 import crypto from 'node:crypto';
 import dotenv from "dotenv";
 import {Pool} from "pg";
+import cors from "cors";
 
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 
 const app = express();
+
+app.use(cors({
+    origin: "https://cool-truffle-1c4f99.netlify.app"
+}));
+
 app.use(express.json({ limit: "10kb" }));
+
+
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL
