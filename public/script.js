@@ -9,6 +9,19 @@ const cancelBtn = document.querySelector("#cancel-btn");
 
 let editingId = null;
 
+
+let statusTimer;
+
+const showStatus = (message) => {
+    clearTimeout(statusTimer);
+
+    statusSection.textContent = message;
+
+    statusTimer = setTimeout(() => {
+        statusSection.textContent = "";
+    }, 3000);
+};
+
 const handleGet = async () => {
     statusSection.textContent = "Loading feedback";
     feedbackList.replaceChildren();
@@ -56,7 +69,7 @@ const handlePost = async (e) => {
         renderFeedback(data.feedback);
 
         form.reset();
-        statusSection.textContent = data.message;
+        showStatus(data.message);
 
     } catch (err) {
         statusSection.textContent = err.message;
@@ -86,7 +99,7 @@ const handleDelete = async (id, deleteBtn) => {
         const data = await res.json();
 
         renderFeedback(data.feedback);
-        statusSection.textContent = data.message;
+        showStatus(data.message);
         
     } catch (err) {
         statusSection.textContent = err.message;
@@ -118,7 +131,7 @@ const handlePut = async (e, id) => {
 
         resetEdit();
 
-        statusSection.textContent = data.message;
+        showStatus(data.message);
 
     } catch(err) {
         statusSection.textContent = err.message;
