@@ -4,67 +4,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Feedback</title>
+    <meta name="description" content="Share your experience, rate our service, and help us improve through your feedback.">
+    <title>Customer Feedback | Share Your Experience</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" type="module" defer></script>
 </head>
 <body>
 
-    <div>
-        <p id="status" role="status" aria-live="polite"></p>
-    </div>
+    <main>
+        <header class="page-header">
+            <p class="eyebrow">YOUR EXPERIENCE MATTERS</p>
+            <h1>We Value Your Feedback</h1>
+            <p class="intro">
+                We'd love to hear about your experience. Share your thoughts,
+                rate your satisfaction, and help us understand what we're doing
+                well and where we can improve.
+            </p>
+        </header>
 
-    <form id="feedback-form">
+        <section class="feedback-section" aria-labelledby="form-heading">
 
-        <div class="form-group">
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" required>
-        </div>
-
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
-        </div>
-
-        <fieldset class="star-rating-group">
-            <legend>Rating</legend>
-
-            <div class="star-rating">
-                <input type="radio" id="star5" name="rating" value="5" required>
-                <label for="star5" title="5 stars">&#9733;</label>
-
-                <input type="radio" id="star4" name="rating" value="4">
-                <label for="star4" title="4 stars">&#9733;</label>
-
-                <input type="radio" id="star3" name="rating" value="3">
-                <label for="star3" title="3 stars">&#9733;</label>
-
-                <input type="radio" id="star2" name="rating" value="2">
-                <label for="star2" title="2 stars">&#9733;</label>
-
-                <input type="radio" id="star1" name="rating" value="1">
-                <label for="star1" title="1 star">&#9733;</label>
+            <div>
+                <p id="status" role="status" aria-live="polite"></p>
             </div>
-        </fieldset>
 
-        <div class="form-group">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="4" required></textarea>
-        </div>
+            <h2 id="form-heading">Share Your Experience</h2>
+            <p class="section-description">
+                Complete the form below to tell us what you think.
+            </p>
 
-        <button type="button" id="cancel-btn" class="btn-secondary" hidden>
-            Cancel
-        </button>
+            <form id="feedback-form">
 
-        <button type="submit" id="submit-btn" class="btn-primary">
-            Submit
-        </button>
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
 
-    </form>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
 
-    <h2>Customer Feedback</h2>
+                <fieldset class="star-rating-group">
+                    <legend>How would you rate your experience?</legend>
 
-    <div id="feedback-list"></div>
+                    <div class="star-rating">
+                        <input type="radio" id="star5" name="rating" value="5" required>
+                        <label for="star5" title="5 stars">&#9733;</label>
+
+                        <input type="radio" id="star4" name="rating" value="4">
+                        <label for="star4" title="4 stars">&#9733;</label>
+
+                        <input type="radio" id="star3" name="rating" value="3">
+                        <label for="star3" title="3 stars">&#9733;</label>
+
+                        <input type="radio" id="star2" name="rating" value="2">
+                        <label for="star2" title="2 stars">&#9733;</label>
+
+                        <input type="radio" id="star1" name="rating" value="1">
+                        <label for="star1" title="1 star">&#9733;</label>
+                    </div>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="message">Tell Us About Your Experience</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="4"
+                        placeholder="What did you enjoy? Is there anything we could improve?"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="button" id="cancel-btn" class="btn-secondary" hidden>
+                    Cancel
+                </button>
+
+                <button type="submit" id="submit-btn" class="btn-primary">
+                    Submit Feedback
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="submitted-feedback" aria-labelledby="feedback-heading">
+            <h2 id="feedback-heading">What People Are Saying</h2>
+            <p class="section-description">
+                Read feedback and experiences shared by others.
+            </p>
+
+            <div id="feedback-list"></div>
+        </section>
+
+    </main>
 
 </body>
 </html>

@@ -47,6 +47,34 @@ h2 {
     margin-bottom: 1.5rem;
 }
 
+
+.page-header {
+    max-width: 650px;
+    margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+    color: var(--color-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.intro,
+.section-description {
+    color: var(--color-muted);
+    max-width: 600px;
+}
+
+.feedback-section {
+    margin-bottom: 4rem;
+}
+
+.submitted-feedback {
+    margin-top: 4rem;
+}
+
+
 /* =========================
    FEEDBACK FORM
 ========================= */
